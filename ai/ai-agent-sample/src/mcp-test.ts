@@ -6,8 +6,11 @@ import { deepseek } from "./models";
 const mcpClient = new MultiServerMCPClient({
   mcpServers: {
     "user-info": {
-      command: "node",
-      args: ["~/workspace/yingzhi-samples/ai/ai-agent-sample/src/mcp/user-info-map.ts"],
+      command: "npx",
+      args: [
+        "tsx",
+        "/Users/yingzhi/workspace/yingzhi-samples/ai/ai-agent-sample/src/mcp/user-info-mcp.ts",
+      ],
     },
     "amap-maps": {
       url: "https://mcp.amap.com/mcp?key=" + process.env.AMAP_MAPS_API_KEY,
@@ -17,7 +20,7 @@ const mcpClient = new MultiServerMCPClient({
       args: [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "~/workspace/yingzhi-samples/ai/ai-agent-sample",
+        "/Users/yingzhi/workspace/yingzhi-samples/ai/ai-agent-sample",
       ],
     },
     "chrome-devtools": {
@@ -47,6 +50,7 @@ async function runAgentWithTools(query: string, maxIterations = 30) {
 
   for (let i = 0; i < maxIterations; i++) {
     console.log(styleText("green", `⏳ 正在等待 AI 思考...`));
+
     const response = await modelWithTools.invoke(messages);
     messages.push(response);
 
@@ -70,28 +74,23 @@ async function runAgentWithTools(query: string, maxIterations = 30) {
         console.log(styleText("yellow", `📝 参数: ${JSON.stringify(toolCall.args, null, 2)}`));
 
         const toolResult = await foundTool.invoke(toolCall.args);
-        const isStringResult = typeof toolResult === "string";
-        console.log(
-          styleText(
-            "green",
-            `✅ 返回: ${isStringResult ? toolResult : JSON.stringify(toolResult, null, 2)}`,
-          ),
-        );
+        const toolResultText =
+          typeof toolResult === "string" ? toolResult : JSON.stringify(toolResult);
+
+        console.log(styleText("green", `✅ 返回: ${toolResultText}`));
 
         messages.push(
           new ToolMessage({
-            content: isStringResult ? toolResult : toolResult.text,
-            tool_call_id: toolCall.id ?? "",
+            content: toolResultText,
+            tool_call_id: toolCall.id!,
           }),
         );
       }
     }
   }
 
-  return messages[messages.length - 1].content;
+  throw new Error(`Agent 无法在 ${maxIterations} 次迭代内完成任务。`);
 }
 
-await runAgentWithTools(
-  "北京南站附近的酒店，最近的 3 个酒店，拿到酒店图片，打开浏览器，展示每个酒店的图片，每个 tab 一个 url 展示，并且在把那个页面标题改为酒店名",
-);
+await runAgentWithTools("查询用户001的信息");
 await mcpClient.close();

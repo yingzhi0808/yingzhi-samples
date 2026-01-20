@@ -7,6 +7,7 @@ interface User {
   name: string;
   email: string;
   role: string;
+  [key: string]: string;
 }
 
 interface Database {
@@ -65,6 +66,7 @@ server.registerTool(
           text: `用户 ${userId} 信息: \n- ID: ${database.users[userId].id}\n- 姓名: ${database.users[userId].name}\n- 邮箱: ${database.users[userId].email}\n- 角色: ${database.users[userId].role}`,
         },
       ],
+      structuredContent: database.users[userId],
     };
   },
 );

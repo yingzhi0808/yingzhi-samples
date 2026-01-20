@@ -11,7 +11,7 @@
     "@langchain/core": "^1.1.15",
     "@langchain/deepseek": "^1.0.5",
     "@langchain/mcp-adapters": "^1.1.1",
-    "@modelcontextprotocol/sdk": "^1.25.2",
+    "@modelcontextprotocol/sdk": "^1.25.3",
     "zod": "^4.3.5"
   },
   "devDependencies": {

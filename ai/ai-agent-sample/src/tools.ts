@@ -10,8 +10,8 @@ const execAsync = promisify(exec);
 export const readFileTool = tool(
   async ({ filePath }) => {
     const content = await fs.readFile(filePath, "utf-8");
-    console.log(`[工具调用] read_file("${filePath}") - 成功读取 ${content.length} 字节`);
-    return `文件内容:\n${content}`;
+
+    return `文件内容: \n${content}`;
   },
   {
     name: "read_file",
@@ -28,7 +28,7 @@ export const writeFileTool = tool(
     const dirPath = path.dirname(filePath);
     await fs.mkdir(dirPath, { recursive: true });
     await fs.writeFile(filePath, content);
-    console.log(`[工具调用] write_file("${filePath}") - 成功写入 ${content.length} 字节`);
+
     return `文件写入成功: ${filePath}`;
   },
   {
@@ -45,8 +45,8 @@ export const writeFileTool = tool(
 export const executeCommandTool = tool(
   async ({ command, cwd }) => {
     const result = await execAsync(command, { cwd });
-    console.log(`[工具调用] execute_command("${command}") - 成功执行`);
-    return `命令执行成功: ${command}\n${result.stdout}`;
+
+    return `命令执行成功: \n${result.stdout}`;
   },
   {
     name: "execute_command",
@@ -66,8 +66,8 @@ export const executeCommandTool = tool(
 export const listDirectoryTool = tool(
   async ({ directoryPath }) => {
     const files = await fs.readdir(directoryPath);
-    console.log(`[工具调用] list_directory("${directoryPath}") - 成功列出 ${files.length} 个文件`);
-    return `目录内容: ${files.join("\n")}`;
+
+    return `目录内容: \n${files.join("\n")}`;
   },
   {
     name: "list_directory",
