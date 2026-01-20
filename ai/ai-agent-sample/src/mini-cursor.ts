@@ -1,23 +1,8 @@
-import {
-  BaseMessage,
-  HumanMessage,
-  SystemMessage,
-  ToolMessage,
-} from "@langchain/core/messages";
-import {
-  executeCommandTool,
-  listDirectoryTool,
-  readFileTool,
-  writeFileTool,
-} from "./tools";
-import { deepseek } from "./model";
+import { BaseMessage, HumanMessage, SystemMessage, ToolMessage } from "@langchain/core/messages";
+import { deepseek } from "./models";
+import { executeCommandTool, listDirectoryTool, readFileTool, writeFileTool } from "./tools";
 
-const tools = [
-  readFileTool,
-  writeFileTool,
-  executeCommandTool,
-  listDirectoryTool,
-];
+const tools = [readFileTool, writeFileTool, executeCommandTool, listDirectoryTool];
 
 const modelWithTools = deepseek.bindTools(tools);
 
@@ -51,8 +36,12 @@ async function runAgentWithTools(query: string, maxIterations = 30) {
     messages.push(response);
 
     if (!response.tool_calls || response.tool_calls.length === 0) {
-      console.log(`\n✨ AI 最终回复:\n${response.content}\n`);
-      return response.content;
+      const contentStr =
+        typeof response.content === "string"
+          ? response.content
+          : response.content.map((block) => ("text" in block ? block.text : "")).join("");
+      console.log(`\n✨ AI 最终回复:\n${contentStr}\n`);
+      return contentStr;
     }
 
     for (const toolCall of response.tool_calls) {
@@ -64,7 +53,7 @@ async function runAgentWithTools(query: string, maxIterations = 30) {
           new ToolMessage({
             content: result as string,
             tool_call_id: toolCall.id ?? "",
-          })
+          }),
         );
       }
     }
@@ -100,5 +89,5 @@ const case1 = `创建一个功能丰富的 React TodoList 应用：
 try {
   await runAgentWithTools(case1);
 } catch (error) {
-  console.error(`\n❌ 错误: ${error.message}\n`);
+  console.error(error);
 }

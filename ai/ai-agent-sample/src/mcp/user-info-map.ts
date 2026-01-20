@@ -2,7 +2,18 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 
-const database = {
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+interface Database {
+  users: Record<string, User>;
+}
+
+const database: Database = {
   users: {
     "001": {
       id: "001",
@@ -21,9 +32,9 @@ const database = {
 };
 
 const server = new McpServer({
-  name: "mcp-server",
+  name: "user-info-mcp",
   version: "1.0.0",
-  title: "MCP Server",
+  title: "User Info MCP",
   description: "查询用户信息的 MCP 服务",
 });
 
@@ -55,7 +66,7 @@ server.registerTool(
         },
       ],
     };
-  }
+  },
 );
 
 server.registerResource(
@@ -65,21 +76,21 @@ server.registerResource(
     description: "MCP Server 使用文档",
     mimeType: "text/plain",
   },
-  async () => {
+  () => {
     return {
       contents: [
         {
           uri: "docs://guide",
           mimeType: "text/plain",
-          text: `MCP Server 使用指南
-    
-    功能：提供用户查询等工具。
-    
-    使用：在 Cursor 等 MCP Client 中通过自然语言对话，Cursor 会自动调用相应工具。`,
+          text: `# MCP Server 使用指南
+
+## 功能：提供用户查询等工具。
+
+## 使用：在 Cursor 等 MCP Client 中通过自然语言对话，Cursor 会自动调用相应工具。`,
         },
       ],
     };
-  }
+  },
 );
 
 const transport = new StdioServerTransport();

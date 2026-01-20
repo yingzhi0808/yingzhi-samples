@@ -1,8 +1,11 @@
-import fs from "node:fs/promises";
 import { tool } from "@langchain/core/tools";
-import { z } from "zod";
-import path from "node:path";
 import { exec } from "node:child_process";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { promisify } from "node:util";
+import { z } from "zod";
+
+const execAsync = promisify(exec);
 
 export const readFileTool = tool(
   async ({ filePath }) => {
@@ -17,13 +20,13 @@ export const readFileTool = tool(
     schema: z.object({
       filePath: z.string().describe("要读取的文件路径"),
     }),
-  }
+  },
 );
 
 export const writeFileTool = tool(
   async ({ filePath, content }) => {
     const dirPath = path.dirname(filePath);
-    fs.mkdir(dirPath, { recursive: true });
+    await fs.mkdir(dirPath, { recursive: true });
     await fs.writeFile(filePath, content);
     console.log(`[工具调用] write_file("${filePath}") - 成功写入 ${content.length} 字节`);
     return `文件写入成功: ${filePath}`;
@@ -36,12 +39,12 @@ export const writeFileTool = tool(
       filePath: z.string().describe("要写入的文件路径，自动创建父级目录"),
       content: z.string().describe("要写入的文件内容"),
     }),
-  }
+  },
 );
 
 export const executeCommandTool = tool(
-  ({ command, cwd }) => {
-    const result = exec(command, { cwd });
+  async ({ command, cwd }) => {
+    const result = await execAsync(command, { cwd });
     console.log(`[工具调用] execute_command("${command}") - 成功执行`);
     return `命令执行成功: ${command}\n${result.stdout}`;
   },
@@ -57,7 +60,7 @@ export const executeCommandTool = tool(
         .default(process.cwd())
         .describe("要执行命令的当前工作目录，默认为当前工作目录"),
     }),
-  }
+  },
 );
 
 export const listDirectoryTool = tool(
@@ -73,5 +76,5 @@ export const listDirectoryTool = tool(
     schema: z.object({
       directoryPath: z.string().describe("要列出的目录路径"),
     }),
-  }
+  },
 );
