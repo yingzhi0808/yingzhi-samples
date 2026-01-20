@@ -1,0 +1,10 @@
+ignoredBuiltDependencies:
+  - '@nestjs/core'
+  - '@scarf/scarf'
+  - argon2
+  - esbuild
+  - lefthook
+  - nestjs-pino
+onlyBuiltDependencies:
+  - globload
+useNodeVersion: 24.0.0

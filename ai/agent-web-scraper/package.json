@@ -1,0 +1,16 @@
+{
+  "name": "agent-web-scraper",
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.26.1",
+  "dependencies": {
+    "@langchain/core": "^1.1.8",
+    "@langchain/deepseek": "^1.0.3",
+    "@langchain/mcp-adapters": "^1.1.1",
+    "@modelcontextprotocol/sdk": "^1.25.1",
+    "zod": "^4.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.3"
+  }
+}
