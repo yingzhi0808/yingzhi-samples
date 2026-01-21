@@ -1,8 +1,12 @@
 import { MemoryVectorStore } from '@langchain/classic/vectorstores/memory'
 import { Document } from '@langchain/core/documents'
 
-import { chat, embeddings } from './models'
+import { chat, embeddings } from './models.js'
 
+// 配置常量
+const RETRIEVAL_COUNT = 3
+
+// 故事文档数据
 const documents = [
   new Document({
     pageContent: `光光是一个活泼开朗的小男孩，他有一双明亮的大眼睛，总是带着灿烂的笑容。光光最喜欢的事情就是和朋友们一起玩耍，他特别擅长踢足球，每次在球场上奔跑时，就像一道阳光一样充满活力。`,
@@ -73,19 +77,15 @@ const vectorStore = await MemoryVectorStore.fromDocuments(documents, embeddings)
 
 const questions = ['东东和光光是怎么成为朋友的？']
 
+// RAG 流程：对每个问题进行检索和回答
 for (const question of questions) {
-  console.log('='.repeat(80))
   console.log(`问题: ${question}`)
-  console.log('='.repeat(80))
 
-  // 使用 similaritySearchWithScore 一次性获取文档和相似度评分
-  const scoredResults = await vectorStore.similaritySearchWithScore(question, 3)
+  const scoredResults = await vectorStore.similaritySearchWithScore(question, RETRIEVAL_COUNT)
 
-  // 打印用到的文档和相似度评分
   console.log('\n【检索到的文档及相似度评分】')
   scoredResults.forEach(([doc, score], i) => {
     const similarity = (1 - score).toFixed(4)
-
     console.log(`\n[文档 ${i + 1}] 相似度: ${similarity}`)
     console.log(`内容: ${doc.pageContent}`)
     console.log(
@@ -93,10 +93,7 @@ for (const question of questions) {
     )
   })
 
-  // 构建 prompt
-  const context = scoredResults
-    .map(([doc], i) => `[片段${i + 1}]\n${doc.pageContent}`)
-    .join('\n\n━━━━━\n\n')
+  const context = scoredResults.map(([doc], i) => `[片段${i + 1}]\n${doc.pageContent}`).join('\n\n')
 
   const prompt = `你是一个讲友情故事的老师。基于以下故事片段回答问题，用温暖生动的语言。如果故事中没有提到，就说"这个故事里还没有提到这个细节"。
 
@@ -110,5 +107,5 @@ ${context}
   console.log('\n【AI 回答】')
   const response = await chat.invoke(prompt)
   console.log(response.content)
-  console.log('\n')
+  console.log()
 }

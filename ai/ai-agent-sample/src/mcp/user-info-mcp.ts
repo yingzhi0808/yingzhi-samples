@@ -2,18 +2,19 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
 
-interface User {
+// 类型定义
+interface User extends Record<string, string> {
   id: string
   name: string
   email: string
   role: string
-  [key: string]: string
 }
 
 interface Database {
   users: Record<string, User>
 }
 
+// 数据库
 const database: Database = {
   users: {
     '001': {
@@ -22,7 +23,12 @@ const database: Database = {
       email: 'zhangsan@example.com',
       role: 'admin',
     },
-    '002': { id: '002', name: '李四', email: 'lisi@example.com', role: 'user' },
+    '002': {
+      id: '002',
+      name: '李四',
+      email: 'lisi@example.com',
+      role: 'user',
+    },
     '003': {
       id: '003',
       name: '王五',
@@ -32,6 +38,7 @@ const database: Database = {
   },
 }
 
+// MCP 服务器
 const server = new McpServer({
   name: 'user-info-mcp',
   version: '1.0.0',
@@ -39,6 +46,7 @@ const server = new McpServer({
   description: '查询用户信息的 MCP 服务',
 })
 
+// 注册查询用户工具
 server.registerTool(
   'query_user',
   {
@@ -48,7 +56,9 @@ server.registerTool(
     }),
   },
   ({ userId }) => {
-    if (!database.users[userId]) {
+    const user = database.users[userId]
+
+    if (!user) {
       return {
         content: [
           {
@@ -59,18 +69,27 @@ server.registerTool(
       }
     }
 
+    const userText = [
+      `用户 ${userId} 信息:`,
+      `- ID: ${user.id}`,
+      `- 姓名: ${user.name}`,
+      `- 邮箱: ${user.email}`,
+      `- 角色: ${user.role}`,
+    ].join('\n')
+
     return {
       content: [
         {
           type: 'text',
-          text: `用户 ${userId} 信息: \n- ID: ${database.users[userId].id}\n- 姓名: ${database.users[userId].name}\n- 邮箱: ${database.users[userId].email}\n- 角色: ${database.users[userId].role}`,
+          text: userText,
         },
       ],
-      structuredContent: database.users[userId],
+      structuredContent: user,
     }
   },
 )
 
+// 注册使用指南资源
 server.registerResource(
   '使用指南',
   'docs://guide',
