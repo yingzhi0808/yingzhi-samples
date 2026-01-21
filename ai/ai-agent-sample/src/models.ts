@@ -1,12 +1,19 @@
-import { ChatDeepSeek } from "@langchain/deepseek";
+import { ChatDeepSeek } from '@langchain/deepseek'
+import { OpenAIEmbeddings } from '@langchain/openai'
 
-const deepseek = new ChatDeepSeek({
-  modelName: "deepseek-chat",
+const chat = new ChatDeepSeek({
+  modelName: 'deepseek-chat',
   apiKey: process.env.DEEPSEEK_API_KEY,
   temperature: 0,
-  configuration: {
-    baseURL: process.env.DEEPSEEK_BASE_URL,
-  },
-});
+})
 
-export { deepseek };
+const embeddings = new OpenAIEmbeddings({
+  model: 'text-embedding-v4',
+  apiKey: process.env.DASHSCOPE_API_KEY,
+  configuration: {
+    baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+  },
+  dimensions: 2048,
+})
+
+export { chat, embeddings }

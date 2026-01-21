@@ -1,96 +1,97 @@
-import { BaseMessage, HumanMessage, SystemMessage, ToolMessage } from "@langchain/core/messages";
-import { MultiServerMCPClient } from "@langchain/mcp-adapters";
-import { styleText } from "node:util";
-import { deepseek } from "./models";
+import { BaseMessage, HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages'
+import { MultiServerMCPClient } from '@langchain/mcp-adapters'
+import { styleText } from 'node:util'
+
+import { chat } from './models'
 
 const mcpClient = new MultiServerMCPClient({
   mcpServers: {
-    "user-info": {
-      command: "npx",
+    'user-info': {
+      command: 'npx',
       args: [
-        "tsx",
-        "/Users/yingzhi/workspace/yingzhi-samples/ai/ai-agent-sample/src/mcp/user-info-mcp.ts",
+        'tsx',
+        '/Users/yingzhi/workspace/yingzhi-samples/ai/ai-agent-sample/src/mcp/user-info-mcp.ts',
       ],
     },
-    "amap-maps": {
-      url: "https://mcp.amap.com/mcp?key=" + process.env.AMAP_MAPS_API_KEY,
+    'amap-maps': {
+      url: 'https://mcp.amap.com/mcp?key=' + process.env.AMAP_MAPS_API_KEY,
     },
     filesystem: {
-      command: "npx",
+      command: 'npx',
       args: [
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
-        "/Users/yingzhi/workspace/yingzhi-samples/ai/ai-agent-sample",
+        '-y',
+        '@modelcontextprotocol/server-filesystem',
+        '/Users/yingzhi/workspace/yingzhi-samples/ai/ai-agent-sample',
       ],
     },
-    "chrome-devtools": {
-      command: "npx",
-      args: ["-y", "chrome-devtools-mcp"],
+    'chrome-devtools': {
+      command: 'npx',
+      args: ['-y', 'chrome-devtools-mcp'],
     },
   },
-});
+})
 
-const tools = await mcpClient.getTools();
-const modelWithTools = deepseek.bindTools(tools);
+const tools = await mcpClient.getTools()
+const modelWithTools = chat.bindTools(tools)
 
 async function runAgentWithTools(query: string, maxIterations = 30) {
-  const resources = await mcpClient.listResources();
+  const resources = await mcpClient.listResources()
 
-  let resourceContent = "";
+  let resourceContent = ''
   for (const [server, mcpResources] of Object.entries(resources)) {
     for (const resource of mcpResources) {
-      const content = await mcpClient.readResource(server, resource.uri);
+      const content = await mcpClient.readResource(server, resource.uri)
       for (const item of content) {
-        resourceContent += item.text;
+        resourceContent += item.text
       }
     }
   }
 
-  const messages: BaseMessage[] = [new SystemMessage(resourceContent), new HumanMessage(query)];
+  const messages: BaseMessage[] = [new SystemMessage(resourceContent), new HumanMessage(query)]
 
   for (let i = 0; i < maxIterations; i++) {
-    console.log(styleText("green", `⏳ 正在等待 AI 思考...`));
+    console.log(styleText('green', `⏳ 正在等待 AI 思考...`))
 
-    const response = await modelWithTools.invoke(messages);
-    messages.push(response);
+    const response = await modelWithTools.invoke(messages)
+    messages.push(response)
 
     // 检查是否有工具调用
     if (!response.tool_calls || response.tool_calls.length === 0) {
       const contentStr =
-        typeof response.content === "string"
+        typeof response.content === 'string'
           ? response.content
-          : response.content.map((block) => ("text" in block ? block.text : "")).join("");
-      console.log(`\n✨ AI 最终回复:\n${contentStr}\n`);
-      return contentStr;
+          : response.content.map((block) => ('text' in block ? block.text : '')).join('')
+      console.log(`\n✨ AI 最终回复:\n${contentStr}\n`)
+      return contentStr
     }
 
-    console.log(styleText("blue", `🔍 检测到 ${response.tool_calls.length} 个工具调用`));
+    console.log(styleText('blue', `🔍 检测到 ${response.tool_calls.length} 个工具调用`))
 
     // 执行工具调用
     for (const toolCall of response.tool_calls) {
-      const foundTool = tools.find((t) => t.name === toolCall.name);
+      const foundTool = tools.find((t) => t.name === toolCall.name)
       if (foundTool) {
-        console.log(styleText("yellow", `🔧 调用工具: ${toolCall.name}`));
-        console.log(styleText("yellow", `📝 参数: ${JSON.stringify(toolCall.args, null, 2)}`));
+        console.log(styleText('yellow', `🔧 调用工具: ${toolCall.name}`))
+        console.log(styleText('yellow', `📝 参数: ${JSON.stringify(toolCall.args, null, 2)}`))
 
-        const toolResult = await foundTool.invoke(toolCall.args);
+        const toolResult = await foundTool.invoke(toolCall.args)
         const toolResultText =
-          typeof toolResult === "string" ? toolResult : JSON.stringify(toolResult);
+          typeof toolResult === 'string' ? toolResult : JSON.stringify(toolResult)
 
-        console.log(styleText("green", `✅ 返回: ${toolResultText}`));
+        console.log(styleText('green', `✅ 返回: ${toolResultText}`))
 
         messages.push(
           new ToolMessage({
             content: toolResultText,
             tool_call_id: toolCall.id!,
           }),
-        );
+        )
       }
     }
   }
 
-  throw new Error(`Agent 无法在 ${maxIterations} 次迭代内完成任务。`);
+  throw new Error(`Agent 无法在 ${maxIterations} 次迭代内完成任务。`)
 }
 
-await runAgentWithTools("查询用户001的信息");
-await mcpClient.close();
+await runAgentWithTools('查询用户001的信息')
+await mcpClient.close()

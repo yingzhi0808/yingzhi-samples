@@ -1,6 +1,7 @@
 # 常用开发命令
 
 ## 包管理
+
 ```bash
 # 安装依赖
 pnpm install
@@ -13,6 +14,7 @@ pnpm add -D <package-name>
 ```
 
 ## 代码质量检查
+
 ```bash
 # 完整检查 (类型检查 + linting + 格式化)
 pnpm run check
@@ -28,6 +30,7 @@ pnpm run check:oxfmt
 ```
 
 ## 运行和测试
+
 ```bash
 # 运行基础 AI 代理示例
 node src/mini-cursor.ts
@@ -40,6 +43,7 @@ node src/mcp/user-info-map.ts
 ```
 
 ## 文件操作 (macOS/Linux)
+
 ```bash
 # 列出目录内容
 ls -la
@@ -61,6 +65,7 @@ rm -rf <directory-path>
 ```
 
 ## Git 操作
+
 ```bash
 # 查看状态
 git status
@@ -86,6 +91,7 @@ git checkout <branch-name>
 ```
 
 ## 环境和配置
+
 ```bash
 # 查看 Node.js 版本
 node --version
@@ -102,11 +108,11 @@ cd <directory-path>
 # 编辑环境变量文件
 # 需要配置以下变量：
 # DEEPSEEK_API_KEY=your_api_key
-# DEEPSEEK_BASE_URL=https://api.deepseek.com
 # AMAP_MAPS_API_KEY=your_amap_key
 ```
 
 ## 调试和日志
+
 ```bash
 # 查看最近的提交历史
 git log --oneline -10

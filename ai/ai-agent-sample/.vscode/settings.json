@@ -4,9 +4,9 @@
     "source.organizeImports": "explicit"
   },
   "editor.formatOnSave": true,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
   "oxc.unusedDisableDirectives": "deny",
   "oxc.typeAware": true,
-  "editor.defaultFormatter": "oxc.oxc-vscode",
   "prettier.enable": false,
   "eslint.enable": false,
   "typescript.tsdk": "node_modules/typescript/lib"
