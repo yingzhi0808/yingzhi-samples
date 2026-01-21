@@ -24,5 +24,10 @@ declare namespace NodeJS {
      * Vector dimension
      */
     VECTOR_DIM: string
+
+    /**
+     * Milvus 连接地址
+     */
+    MILVUS_ADDRESS?: string
   }
 }
