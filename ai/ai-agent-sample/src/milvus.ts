@@ -75,7 +75,7 @@ async function addDiary(entry: Omit<DiaryEntry, 'id' | 'score'>): Promise<string
  */
 async function updateDiary(
   id: string,
-  updates: Partial<Pick<DiaryEntry, 'content' | 'date' | 'mood' | 'tags'>>
+  updates: Partial<Pick<DiaryEntry, 'content' | 'date' | 'mood' | 'tags'>>,
 ): Promise<boolean> {
   // 1. 先查询现有日记，验证 ID 是否存在
   const existing = await client.query({
@@ -228,10 +228,4 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   void main()
 }
 
-export {
-  addDiary,
-  updateDiary,
-  deleteDiary,
-  retrieveRelevantDiaries,
-  answerDiaryQuestion,
-}
+export { addDiary, updateDiary, deleteDiary, retrieveRelevantDiaries, answerDiaryQuestion }
