@@ -19,5 +19,10 @@ declare namespace NodeJS {
      * Amap Maps API key for map services
      */
     AMAP_MAPS_API_KEY: string
+
+    /**
+     * Milvus 连接地址
+     */
+    MILVUS_ADDRESS?: string
   }
 }
