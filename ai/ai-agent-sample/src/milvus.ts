@@ -123,6 +123,38 @@ async function updateDiary(
 }
 
 /**
+ * 删除日记条目
+ * @param id 日记 ID
+ * @returns 是否删除成功
+ * @throws 如果 ID 不存在则抛出错误
+ */
+async function deleteDiary(id: string): Promise<boolean> {
+  // 1. 先查询验证 ID 是否存在
+  const existing = await client.query({
+    collection_name: COLLECTION_NAME,
+    filter: `id == "${id}"`,
+    output_fields: ['id'],
+  })
+
+  if (existing.data.length === 0) {
+    throw new Error(`日记 ID "${id}" 不存在`)
+  }
+
+  // 2. 删除数据
+  const result = await client.delete({
+    collection_name: COLLECTION_NAME,
+    ids: [id],
+  })
+
+  // 3. 检查删除计数
+  if (Number(result.delete_cnt) === 0) {
+    throw new Error(`删除失败：日记 ID "${id}"`)
+  }
+
+  return true
+}
+
+/**
  * 检索相关日记
  * @param query 查询文本
  * @param limit 返回结果数量
@@ -196,4 +228,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   void main()
 }
 
-export { addDiary, updateDiary, retrieveRelevantDiaries, answerDiaryQuestion }
+export {
+  addDiary,
+  updateDiary,
+  deleteDiary,
+  retrieveRelevantDiaries,
+  answerDiaryQuestion,
+}
