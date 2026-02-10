@@ -1,12 +1,14 @@
+import { eq } from 'drizzle-orm'
+import { reset } from 'drizzle-seed'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { AppError, ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, emailVerificationCodes, users } from '@/db/schema'
 import { VERIFICATION_CODE_EXPIRATION_TIME } from '@/modules/auth/auth.constant'
 import { sendVerificationCode } from '@/modules/verification/verification.service'
 import { hashPassword } from '@/utils/auth'
-import { eq } from 'drizzle-orm'
-import { reset } from 'drizzle-seed'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { register } from './register.service'
 
 vi.mock('@/services/email.service')
@@ -31,11 +33,7 @@ describe('register.service', () => {
     it('成功使用有效验证码注册', async () => {
       const code = await sendVerificationCode(testUser.email, 'register')
 
-      const newUserResult = await register(
-        testUser.email,
-        testUser.password,
-        code,
-      )
+      const newUserResult = await register(testUser.email, testUser.password, code)
 
       expect(newUserResult).toHaveProperty('id')
       const userId = newUserResult.id
@@ -47,9 +45,7 @@ describe('register.service', () => {
       expect(dbUser?.email).toBe(testUser.email)
       const baseUsername = testUser.email.split('@')[0]
       const escapedBaseUsername = baseUsername.replace(/\./g, '\\.')
-      expect(dbUser?.username).toMatch(
-        new RegExp(`^${escapedBaseUsername}_[a-z0-9]+$`),
-      )
+      expect(dbUser?.username).toMatch(new RegExp(`^${escapedBaseUsername}_[a-z0-9]+$`))
       expect(dbUser?.passwordHash).not.toBeNull()
       expect(dbUser?.passwordHash).not.toBe('')
       expect(dbUser?.isActive).toBe(true)
@@ -65,9 +61,7 @@ describe('register.service', () => {
       // 发送验证码，但注册时使用错误代码
       await sendVerificationCode(testUser.email, 'register')
 
-      await expect(
-        register(testUser.email, testUser.password, 'wrongCode'),
-      ).rejects.toThrowError(
+      await expect(register(testUser.email, testUser.password, 'wrongCode')).rejects.toThrowError(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 
@@ -84,9 +78,7 @@ describe('register.service', () => {
       // 快进时间使验证码过期
       vi.advanceTimersByTime(VERIFICATION_CODE_EXPIRATION_TIME + 1000)
 
-      await expect(
-        register(testUser.email, testUser.password, code),
-      ).rejects.toThrowError(
+      await expect(register(testUser.email, testUser.password, code)).rejects.toThrowError(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 
@@ -106,9 +98,7 @@ describe('register.service', () => {
         .set({ isUsed: true })
         .where(eq(emailVerificationCodes.code, code))
 
-      await expect(
-        register(testUser.email, testUser.password, code),
-      ).rejects.toThrowError(
+      await expect(register(testUser.email, testUser.password, code)).rejects.toThrowError(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
     })
@@ -128,9 +118,7 @@ describe('register.service', () => {
         passwordHash: hashedPassword,
       })
 
-      await expect(
-        register(testUser.email, testUser.password, code),
-      ).rejects.toThrow()
+      await expect(register(testUser.email, testUser.password, code)).rejects.toThrow()
 
       // 验证原始手动插入的用户仍然存在
       const existingDbUser = await db.query.users.findFirst({

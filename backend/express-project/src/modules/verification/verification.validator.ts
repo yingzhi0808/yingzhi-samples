@@ -1,7 +1,8 @@
+import { z } from 'zod'
+
 import { accountLockTypeEnum, verificationPurposeEnum } from '@/db/schema'
 import { VERIFICATION_CODE_LENGTH } from '@/modules/auth/auth.constant' // Updated import path
 import { emailSchema } from '@/modules/auth/auth.validator' // Updated import path
-import { z } from 'zod'
 
 /**
  * 验证码校验规则

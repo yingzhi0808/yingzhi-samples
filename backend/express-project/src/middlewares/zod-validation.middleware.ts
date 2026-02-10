@@ -1,5 +1,6 @@
-import { AppError, ErrorCode } from '@/config/error'
 import validate from 'express-zod-safe'
+
+import { AppError, ErrorCode } from '@/config/error'
 
 // TODO: 优化联合类型的消息提示，如果提供了多个，如何校验？
 /**
@@ -15,11 +16,6 @@ export const zodValidation: typeof validate = (schemas) =>
       const fieldErrors = Object.values(firstError.fieldErrors).flat()
       const errorMessage = formErrors[0] ?? fieldErrors[0] ?? '参数校验失败'
 
-      throw new AppError(
-        errorMessage,
-        ErrorCode.VALIDATION_ERROR,
-        400,
-        zodError.issues,
-      )
+      throw new AppError(errorMessage, ErrorCode.VALIDATION_ERROR, 400, zodError.issues)
     },
   })

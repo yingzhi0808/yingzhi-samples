@@ -1,5 +1,6 @@
-import type { purposeSchema } from '@/modules/verification/verification.validator'
 import type { z } from 'zod'
+
+import type { purposeSchema } from '@/modules/verification/verification.validator'
 
 /**
  * 发送邮件的接口，实际项目中可以集成nodemailer、AWS SES等
@@ -38,8 +39,7 @@ export async function sendVerificationCodeEmail(
   code: string,
   purpose: z.infer<typeof purposeSchema>,
 ) {
-  const purposeText =
-    purpose === 'register' ? '注册' : purpose === 'login' ? '登录' : '密码重置'
+  const purposeText = purpose === 'register' ? '注册' : purpose === 'login' ? '登录' : '密码重置'
   const subject = `您的${purposeText}验证码`
 
   const text = `

@@ -1,5 +1,5 @@
-import crypto from 'node:crypto'
 import argon2 from 'argon2'
+import crypto from 'node:crypto'
 
 /**
  * 使用Argon2id算法对密码进行哈希处理
@@ -23,10 +23,7 @@ export async function hashPassword(password: string) {
  * @param hashedPassword 存储的哈希密码
  * @param plainPassword 用户输入的原始密码
  */
-export async function verifyPassword(
-  hashedPassword: string,
-  plainPassword: string,
-) {
+export async function verifyPassword(hashedPassword: string, plainPassword: string) {
   return argon2.verify(hashedPassword, plainPassword)
 }
 

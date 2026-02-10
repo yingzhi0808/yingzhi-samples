@@ -1,15 +1,17 @@
 {
   "compilerOptions": {
-    "target": "ESNext",
-    "lib": ["ESNext"],
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo",
+    "target": "esnext",
+    "lib": ["esnext"],
     "moduleDetection": "force",
-    "module": "ESNext",
+    "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
       "@/*": ["./src/*"]
     },
     "resolveJsonModule": true,
-    "types": ["node", "vite/client"],
+    "types": ["node"],
     "strict": true,
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
@@ -21,17 +23,13 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
+    "noUncheckedSideEffectImports": true,
     "isolatedModules": true,
     "rewriteRelativeImportExtensions": true,
+    "exactOptionalPropertyTypes": true,
     "verbatimModuleSyntax": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noEmit": true
   },
-  "include": [
-    "src/**/*",
-    "tests/**/*",
-    "drizzle.config.*",
-    "vite.config.*",
-    "eslint.config.*",
-    "ecosystem.config.*"
-  ]
+  "include": ["src", "tests", "drizzle.config.*", "ecosystem.config.*", "vitest.config.ts"]
 }

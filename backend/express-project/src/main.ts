@@ -1,5 +1,7 @@
 import type { Server } from 'node:http'
+
 import process from 'node:process'
+
 import { createApp } from './app'
 import { queryClient } from './db'
 import { RedisService } from './services/redis.service'

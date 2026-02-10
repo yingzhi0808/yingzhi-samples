@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express'
+
 import { isPlainObject } from 'radashi'
 
 /**
@@ -18,10 +19,7 @@ export function wrapResponse() {
       const isSuccess = res.statusCode >= 200 && res.statusCode < 300
 
       // 仅包装成功的、且尚未被包装的响应
-      if (
-        isSuccess &&
-        !(isPlainObject(body) && 'success' in body && 'code' in body)
-      ) {
+      if (isSuccess && !(isPlainObject(body) && 'success' in body && 'code' in body)) {
         finalBody = {
           success: true,
           code: 0,

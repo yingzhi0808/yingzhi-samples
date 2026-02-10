@@ -19,9 +19,17 @@
 
 集成Swagger
 
+CI 部署
+
+AGENTS.md
+
+增加 skills
+
 增加人机验证
 BREACH attack
 设置drizzle的logger
+
+环境变量管理
 
 ### 5. 账户注销
 

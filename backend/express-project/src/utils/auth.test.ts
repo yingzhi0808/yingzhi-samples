@@ -1,10 +1,11 @@
+import { describe, expect, it } from 'vitest'
+
 import {
   generateSessionId,
   generateVerificationCode,
   hashPassword,
   verifyPassword,
 } from '@/utils/auth'
-import { describe, expect, it } from 'vitest'
 
 describe('src/utils/auth', () => {
   describe('hashPassword', () => {

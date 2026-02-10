@@ -1,7 +1,11 @@
-import type { ErrorCallback } from '@/types/common'
 import type { Response } from 'express'
-import type { ResetPasswordRequest } from './password.controller'
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type { ErrorCallback } from '@/types/common'
+
+import type { ResetPasswordRequest } from './password.controller'
+
 import { handleResetPassword } from './password.controller'
 import * as passwordService from './password.service'
 
@@ -51,9 +55,7 @@ describe('password.controller unit test', () => {
       callback(destroyError)
     })
 
-    await expect(handleResetPassword(mockReq, mockRes)).rejects.toThrow(
-      destroyError,
-    )
+    await expect(handleResetPassword(mockReq, mockRes)).rejects.toThrow(destroyError)
 
     expect(passwordService.resetPassword).toHaveBeenCalledWith(
       mockReq.body.email,

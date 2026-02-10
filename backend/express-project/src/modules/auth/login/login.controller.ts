@@ -1,7 +1,10 @@
 import type { Request, Response } from 'express'
+
+import { Router } from 'express'
+
 import { zodValidation } from '@/middlewares/zod-validation.middleware'
 import { destroySession, regenerateSession, saveSession } from '@/utils/session'
-import { Router } from 'express'
+
 import { loginWithCode, loginWithPassword } from './login.service'
 import { passwordLoginSchema, verifyCodeLoginSchema } from './login.validator'
 
@@ -18,19 +21,18 @@ loginRouter.post('/code', zodValidation({ body: verifyCodeLoginSchema }))
 loginRouter.post(
   '/login/password',
   zodValidation({ body: passwordLoginSchema }),
-  async (req, res) =>
-    handleLogin(req, res, loginWithPassword, [
-      req.body.email,
-      req.body.password,
-    ]),
+  async (req, res) => handleLogin(req, res, loginWithPassword, [req.body.email, req.body.password]),
 )
 
 /**
  * 处理登录并设置会话
  */
-export async function handleLogin<
-  T extends typeof loginWithCode | typeof loginWithPassword,
->(req: Request, res: Response, loginFn: T, credentials: Parameters<T>) {
+export async function handleLogin<T extends typeof loginWithCode | typeof loginWithPassword>(
+  req: Request,
+  res: Response,
+  loginFn: T,
+  credentials: Parameters<T>,
+) {
   const userAgent = req.header('User-Agent')
 
   try {

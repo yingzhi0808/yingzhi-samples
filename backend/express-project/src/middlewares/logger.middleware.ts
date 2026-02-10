@@ -1,7 +1,9 @@
 import type { Request, Response } from 'express'
 import type { StdSerializedResults } from 'pino-http'
+
 import pinoHttp from 'pino-http'
 import { isNullish } from 'radashi'
+
 import { logger } from '../utils/logger'
 
 // TODO: 测试文件上传的日志消息体
@@ -21,10 +23,8 @@ export function httpLogger() {
       res.setHeader(headerName, requestId)
       return requestId
     },
-    customSuccessMessage: (req, res) =>
-      `${req.method} ${req.url} ${res.statusCode}`,
-    customErrorMessage: (req, res) =>
-      `${req.method} ${req.url} ${res.statusCode}`,
+    customSuccessMessage: (req, res) => `${req.method} ${req.url} ${res.statusCode}`,
+    customErrorMessage: (req, res) => `${req.method} ${req.url} ${res.statusCode}`,
     customProps: (req: Request) => ({
       userId: req.session?.userId,
     }),

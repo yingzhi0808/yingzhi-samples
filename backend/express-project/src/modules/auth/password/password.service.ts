@@ -1,9 +1,10 @@
+import { and, eq } from 'drizzle-orm'
+
 import { AppError, ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, users } from '@/db/schema'
 import { verifyCode } from '@/modules/verification/verification.service'
 import { hashPassword } from '@/utils/auth'
-import { and, eq } from 'drizzle-orm'
 
 /**
  * 重置密码
@@ -12,11 +13,7 @@ import { and, eq } from 'drizzle-orm'
  * @param code 验证码
  * @param newPassword 新密码
  */
-export async function resetPassword(
-  email: string,
-  code: string,
-  newPassword: string,
-) {
+export async function resetPassword(email: string, code: string, newPassword: string) {
   // 查找用户
   const user = await db.query.users.findFirst({
     where: and(eq(users.email, email), eq(users.isActive, true)),

@@ -42,7 +42,6 @@ model PendingUser {
 ### 三、关键安全措施
 
 1. **双重确认机制**
-
    - 验证邮件包含显式提示：
 
    ```html
@@ -51,7 +50,6 @@ model PendingUser {
    ```
 
 2. **风险控制策略**
-
    - 未验证账号限制：
 
    ```typescript:middlewares/auth.ts

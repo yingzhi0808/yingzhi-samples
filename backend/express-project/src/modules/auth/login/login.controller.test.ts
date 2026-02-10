@@ -1,21 +1,15 @@
 import type { Express } from 'express'
+
+import { reset } from 'drizzle-seed'
+import supertest from 'supertest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { createApp } from '@/app'
 import { ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, emailVerificationCodes, users } from '@/db/schema'
 import { sendVerificationCode } from '@/modules/verification/verification.service'
 import { hashPassword } from '@/utils/auth'
-import { reset } from 'drizzle-seed'
-import supertest from 'supertest'
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
 
 vi.mock('@/services/email.service')
 

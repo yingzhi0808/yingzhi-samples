@@ -1,6 +1,8 @@
-import type { users } from '@/db/schema'
 import type { InferSelectModel } from 'drizzle-orm'
 import type { Level } from 'pino'
+
+import type { users } from '@/db/schema'
+
 import 'express-session'
 
 export {}

@@ -1,7 +1,8 @@
+import { and, eq, sql } from 'drizzle-orm'
+
 import { db } from '@/db'
 import { accountLocks, users } from '@/db/schema'
 import { verifyCode } from '@/modules/verification/verification.service'
-import { and, eq, sql } from 'drizzle-orm'
 
 /**
  * 注销账号

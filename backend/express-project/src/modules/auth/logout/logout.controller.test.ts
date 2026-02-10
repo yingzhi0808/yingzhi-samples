@@ -1,20 +1,14 @@
 import type { Express } from 'express'
+
+import { reset } from 'drizzle-seed'
+import supertest from 'supertest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { createApp } from '@/app'
 import { ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { users } from '@/db/schema'
 import { hashPassword } from '@/utils/auth'
-import { reset } from 'drizzle-seed'
-import supertest from 'supertest'
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
 
 let app: Express
 let agent: ReturnType<typeof supertest.agent>
@@ -62,9 +56,7 @@ describe('logout.controller', () => {
       expect(logoutResponse.body.success).toBe(true)
       expect(logoutResponse.body.data).toEqual({})
 
-      const profileResponse = await agent
-        .get('/api/profile/get-current-user')
-        .expect(401)
+      const profileResponse = await agent.get('/api/profile/get-current-user').expect(401)
       expect(profileResponse.body.success).toBe(false)
       expect(profileResponse.body.code).toBe(ErrorCode.UNAUTHORIZED)
     })
@@ -73,9 +65,7 @@ describe('logout.controller', () => {
       // 创建一个新的 agent，不携带 session
       const unauthenticatedAgent = supertest.agent(app)
 
-      const response = await unauthenticatedAgent
-        .post('/api/auth/logout')
-        .expect(401)
+      const response = await unauthenticatedAgent.post('/api/auth/logout').expect(401)
 
       expect(response.body.success).toBe(false)
       expect(response.body.code).toBe(ErrorCode.UNAUTHORIZED)

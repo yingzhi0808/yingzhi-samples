@@ -1,5 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
+
 import process from 'node:process'
+
 import { AppError, ErrorCode } from '../config/error'
 import { logger } from '../utils/logger'
 
@@ -33,11 +35,7 @@ export function errorHandler() {
         message: '服务器错误，请稍后再试',
         error:
           // 生产环境下不暴露错误详情
-          showErrorDetail
-            ? err instanceof Error
-              ? err.stack
-              : err
-            : undefined,
+          showErrorDetail ? (err instanceof Error ? err.stack : err) : undefined,
       })
     }
   }

@@ -1,22 +1,16 @@
 import type { Express } from 'express'
+
+import dayjs from 'dayjs'
+import { and, desc, eq } from 'drizzle-orm'
+import { reset } from 'drizzle-seed'
+import supertest from 'supertest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { createApp } from '@/app'
 import { ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, emailVerificationCodes, users } from '@/db/schema'
 import { hashPassword } from '@/utils/auth'
-import dayjs from 'dayjs'
-import { and, desc, eq } from 'drizzle-orm'
-import { reset } from 'drizzle-seed'
-import supertest from 'supertest'
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
 
 vi.mock('@/services/email.service')
 

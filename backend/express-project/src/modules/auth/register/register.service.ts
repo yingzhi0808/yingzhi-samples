@@ -19,8 +19,7 @@ export async function register(email: string, password: string, code: string) {
 
   // 生成用户名
   const baseUsername = email.split('@')[0]
-  const randomSuffix =
-    Date.now().toString(36) + Math.random().toString(36).substring(2, 5)
+  const randomSuffix = Date.now().toString(36) + Math.random().toString(36).substring(2, 5)
   const username = `${baseUsername}_${randomSuffix}`
 
   // 创建新用户

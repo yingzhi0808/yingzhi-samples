@@ -1,6 +1,9 @@
-import type { ErrorCallback } from '@/types/common'
 import type { Request, Response } from 'express'
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type { ErrorCallback } from '@/types/common'
+
 import { handleLogin } from './login.controller'
 
 const mockRegenerate = vi.fn()
@@ -36,9 +39,7 @@ describe('login.controller unit test', () => {
       cb(err)
     })
 
-    await expect(
-      handleLogin(mockReq, mockRes, fakeLogin, ['e', '123456']),
-    ).rejects.toThrow(err)
+    await expect(handleLogin(mockReq, mockRes, fakeLogin, ['e', '123456'])).rejects.toThrow(err)
     expect(mockRegenerate).toHaveBeenCalled()
     expect(mockDestroy).toHaveBeenCalled()
     expect(mockSave).not.toHaveBeenCalled()
@@ -59,9 +60,7 @@ describe('login.controller unit test', () => {
       cb(err)
     })
 
-    await expect(
-      handleLogin(mockReq, mockRes, fakeLogin, ['e', '123456']),
-    ).rejects.toThrow(err)
+    await expect(handleLogin(mockReq, mockRes, fakeLogin, ['e', '123456'])).rejects.toThrow(err)
     expect(mockRegenerate).toHaveBeenCalled()
     expect(mockSave).toHaveBeenCalled()
     expect(mockDestroy).toHaveBeenCalled()
@@ -75,9 +74,9 @@ describe('login.controller unit test', () => {
       cb(null)
     })
 
-    await expect(
-      handleLogin(mockReq, mockRes, fakeLogin, ['e', '123456']),
-    ).rejects.toThrow(loginError)
+    await expect(handleLogin(mockReq, mockRes, fakeLogin, ['e', '123456'])).rejects.toThrow(
+      loginError,
+    )
     expect(mockDestroy).toHaveBeenCalled()
     expect(mockRes.json).not.toHaveBeenCalled()
   })
@@ -90,9 +89,9 @@ describe('login.controller unit test', () => {
       cb(destroyError)
     })
 
-    await expect(
-      handleLogin(mockReq, mockRes, fakeLogin, ['e', '123456']),
-    ).rejects.toThrow(destroyError)
+    await expect(handleLogin(mockReq, mockRes, fakeLogin, ['e', '123456'])).rejects.toThrow(
+      destroyError,
+    )
     expect(mockDestroy).toHaveBeenCalled()
     expect(mockRes.json).not.toHaveBeenCalled()
   })

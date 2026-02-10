@@ -1,4 +1,5 @@
 import { Router } from 'express'
+
 import loginRouter from './login/login.controller'
 import logoutRouter from './logout/logout.controller'
 import passwordRouter from './password/password.controller'

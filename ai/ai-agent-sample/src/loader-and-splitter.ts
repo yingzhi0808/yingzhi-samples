@@ -51,9 +51,7 @@ for (const question of questions) {
     console.log(`元数据:`, doc.metadata)
   })
 
-  const context = scoredResults
-    .map(([doc], i) => `[片段${i + 1}]\n${doc.pageContent}`)
-    .join('\n\n')
+  const context = scoredResults.map(([doc], i) => `[片段${i + 1}]\n${doc.pageContent}`).join('\n\n')
 
   const prompt = `你是一个文章辅助阅读助手，根据文章内容来解答：
 

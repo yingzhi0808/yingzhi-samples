@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest'
+
 import { RedisService } from './redis.service'
 
 const redisService = new RedisService()

@@ -1,7 +1,9 @@
 import type { Request, Response } from 'express'
+
+import { Router } from 'express'
+
 import { requireAuth } from '@/middlewares/auth.middleware'
 import { destroySession } from '@/utils/session'
-import { Router } from 'express'
 
 const logout = Router()
 

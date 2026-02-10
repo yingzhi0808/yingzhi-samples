@@ -1,11 +1,13 @@
+import { and, eq } from 'drizzle-orm'
+import { reset } from 'drizzle-seed'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { AppError, ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, emailVerificationCodes, users } from '@/db/schema'
 import { sendVerificationCode } from '@/modules/verification/verification.service'
 import { hashPassword } from '@/utils/auth'
-import { and, eq } from 'drizzle-orm'
-import { reset } from 'drizzle-seed'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { deleteAccount } from './account.service'
 
 vi.mock('@/services/email.service')
@@ -39,10 +41,7 @@ afterEach(async () => {
 describe('account.service', () => {
   describe('deleteAccount', () => {
     it('成功注销账号并清除锁定记录', async () => {
-      const validCode = await sendVerificationCode(
-        testUser.email,
-        'deleteAccount',
-      )
+      const validCode = await sendVerificationCode(testUser.email, 'deleteAccount')
 
       await db.insert(accountLocks).values({
         userId: testUser.id,
@@ -75,9 +74,7 @@ describe('account.service', () => {
       await sendVerificationCode(testUser.email, 'deleteAccount')
       const invalidCode = 'wrongCode'
 
-      await expect(
-        deleteAccount(testUser.id, testUser.email, invalidCode),
-      ).rejects.toThrowError(
+      await expect(deleteAccount(testUser.id, testUser.email, invalidCode)).rejects.toThrowError(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 

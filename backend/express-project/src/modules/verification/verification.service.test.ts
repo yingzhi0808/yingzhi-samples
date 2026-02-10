@@ -1,3 +1,8 @@
+import dayjs from 'dayjs'
+import { and, eq } from 'drizzle-orm'
+import { reset } from 'drizzle-seed'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { AppError, ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, emailVerificationCodes, users } from '@/db/schema'
@@ -9,15 +14,8 @@ import {
 } from '@/modules/auth/auth.constant'
 import * as emailService from '@/services/email.service'
 import { hashPassword } from '@/utils/auth'
-import dayjs from 'dayjs'
-import { and, eq } from 'drizzle-orm'
-import { reset } from 'drizzle-seed'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  isEmailRegistered,
-  sendVerificationCode,
-  verifyCode,
-} from './verification.service'
+
+import { isEmailRegistered, sendVerificationCode, verifyCode } from './verification.service'
 
 const testUser = {
   id: '',
@@ -73,9 +71,7 @@ describe('verification.service', () => {
         }),
       )
       // 断言过期时间正确设置
-      const expectedExpiresAt = dayjs()
-        .add(VERIFICATION_CODE_EXPIRATION_TIME)
-        .toDate()
+      const expectedExpiresAt = dayjs().add(VERIFICATION_CODE_EXPIRATION_TIME).toDate()
       expect(dbCodeData!.expiresAt.getTime()).toBeCloseTo(
         expectedExpiresAt.getTime(),
         -2, // 允许几毫秒的误差
@@ -113,9 +109,7 @@ describe('verification.service', () => {
       const sendEmailSpy = vi.spyOn(emailService, 'sendVerificationCodeEmail')
 
       // 断言抛出特定错误
-      await expect(
-        sendVerificationCode(testUser.email, purpose),
-      ).rejects.toThrow(
+      await expect(sendVerificationCode(testUser.email, purpose)).rejects.toThrow(
         new AppError('邮箱已被注册', ErrorCode.EMAIL_TAKEN, 400),
       )
       // 断言邮件未发送且验证码未存储
@@ -212,18 +206,14 @@ describe('verification.service', () => {
           lockType,
           failedAttempts,
           lockedUntil:
-            lockedUntilOffsetMs === null
-              ? null
-              : dayjs().add(lockedUntilOffsetMs).toDate(),
+            lockedUntilOffsetMs === null ? null : dayjs().add(lockedUntilOffsetMs).toDate(),
         })
         .onConflictDoUpdate({
           target: [accountLocks.userId, accountLocks.lockType],
           set: {
             failedAttempts,
             lockedUntil:
-              lockedUntilOffsetMs === null
-                ? null
-                : dayjs().add(lockedUntilOffsetMs).toDate(),
+              lockedUntilOffsetMs === null ? null : dayjs().add(lockedUntilOffsetMs).toDate(),
           },
         })
     }
@@ -232,9 +222,7 @@ describe('verification.service', () => {
       // 用户已在 beforeEach 中创建
       const validCode = await sendVerificationCode(testUser.email, purpose)
 
-      await expect(
-        verifyCode(testUser.email, validCode, purpose),
-      ).resolves.toBeUndefined()
+      await expect(verifyCode(testUser.email, validCode, purpose)).resolves.toBeUndefined()
 
       const dbCode = await db.query.emailVerificationCodes.findFirst({
         where: and(
@@ -249,18 +237,13 @@ describe('verification.service', () => {
       const wrongCode = '654321'
       await sendVerificationCode(testUser.email, purpose)
 
-      await expect(
-        verifyCode(testUser.email, wrongCode, purpose),
-      ).rejects.toThrow(
+      await expect(verifyCode(testUser.email, wrongCode, purpose)).rejects.toThrow(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 
       // 验证 accountLocks 失败次数增加
       const lockRecord = await db.query.accountLocks.findFirst({
-        where: and(
-          eq(accountLocks.userId, testUser.id),
-          eq(accountLocks.lockType, lockType),
-        ),
+        where: and(eq(accountLocks.userId, testUser.id), eq(accountLocks.lockType, lockType)),
       })
       expect(lockRecord?.failedAttempts).toBe(1)
       expect(lockRecord?.lockedUntil).toBeNull()
@@ -270,18 +253,13 @@ describe('verification.service', () => {
       const validCode = await sendVerificationCode(testUser.email, purpose)
       vi.advanceTimersByTime(VERIFICATION_CODE_EXPIRATION_TIME + 1000)
 
-      await expect(
-        verifyCode(testUser.email, validCode, purpose),
-      ).rejects.toThrow(
+      await expect(verifyCode(testUser.email, validCode, purpose)).rejects.toThrow(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 
       // 验证 accountLocks 失败次数增加
       const lockRecord = await db.query.accountLocks.findFirst({
-        where: and(
-          eq(accountLocks.userId, testUser.id),
-          eq(accountLocks.lockType, lockType),
-        ),
+        where: and(eq(accountLocks.userId, testUser.id), eq(accountLocks.lockType, lockType)),
       })
       expect(lockRecord?.failedAttempts).toBe(1)
     })
@@ -298,18 +276,13 @@ describe('verification.service', () => {
           ),
         )
 
-      await expect(
-        verifyCode(testUser.email, validCode, purpose),
-      ).rejects.toThrow(
+      await expect(verifyCode(testUser.email, validCode, purpose)).rejects.toThrow(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 
       // 验证 accountLocks 失败次数增加
       const lockRecord = await db.query.accountLocks.findFirst({
-        where: and(
-          eq(accountLocks.userId, testUser.id),
-          eq(accountLocks.lockType, lockType),
-        ),
+        where: and(eq(accountLocks.userId, testUser.id), eq(accountLocks.lockType, lockType)),
       })
       expect(lockRecord?.failedAttempts).toBe(1)
     })
@@ -318,9 +291,7 @@ describe('verification.service', () => {
       const validCode = await sendVerificationCode(testUser.email, purpose) // purpose = 'login'
       const wrongPurpose = 'resetPassword' // 假设这个 purpose 存在且映射到不同 lockType
 
-      await expect(
-        verifyCode(testUser.email, validCode, wrongPurpose),
-      ).rejects.toThrow(
+      await expect(verifyCode(testUser.email, validCode, wrongPurpose)).rejects.toThrow(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 
@@ -360,10 +331,7 @@ describe('verification.service', () => {
 
       // 验证 accountLocks 锁定记录
       const lockRecord = await db.query.accountLocks.findFirst({
-        where: and(
-          eq(accountLocks.userId, testUser.id),
-          eq(accountLocks.lockType, lockType),
-        ),
+        where: and(eq(accountLocks.userId, testUser.id), eq(accountLocks.lockType, lockType)),
       })
       expect(lockRecord?.failedAttempts).toBe(VERIFICATION_CODE_MAX_ATTEMPTS)
       expect(lockRecord?.lockedUntil).toBeDefined()
@@ -371,10 +339,7 @@ describe('verification.service', () => {
     })
 
     it('账户已锁定时应立即抛出 TOO_MANY_ATTEMPTS 错误', async () => {
-      await setLock(
-        VERIFICATION_CODE_MAX_ATTEMPTS,
-        VERIFICATION_CODE_COOLDOWN_TIME,
-      )
+      await setLock(VERIFICATION_CODE_MAX_ATTEMPTS, VERIFICATION_CODE_COOLDOWN_TIME)
 
       try {
         await verifyCode(testUser.email, 'anycode', purpose)
@@ -396,10 +361,7 @@ describe('verification.service', () => {
 
       // 验证 accountLocks 记录已被重置
       const lockRecord = await db.query.accountLocks.findFirst({
-        where: and(
-          eq(accountLocks.userId, testUser.id),
-          eq(accountLocks.lockType, lockType),
-        ),
+        where: and(eq(accountLocks.userId, testUser.id), eq(accountLocks.lockType, lockType)),
       })
       expect(lockRecord?.failedAttempts).toBe(0)
       expect(lockRecord?.lockedUntil).toBeNull()
@@ -420,9 +382,7 @@ describe('verification.service', () => {
       // 发送注册验证码
       await sendVerificationCode(testUser.email, registerPurpose)
 
-      await expect(
-        verifyCode(testUser.email, 'wrongCode', registerPurpose),
-      ).rejects.toThrow(
+      await expect(verifyCode(testUser.email, 'wrongCode', registerPurpose)).rejects.toThrow(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 
@@ -452,9 +412,7 @@ describe('verification.service', () => {
       expect(userBefore).toBeUndefined()
 
       // 断言调用 verifyCode 会抛出预期的错误
-      await expect(
-        verifyCode(nonExistentEmail, dummyCode, purposeForNonExistent),
-      ).rejects.toThrow(
+      await expect(verifyCode(nonExistentEmail, dummyCode, purposeForNonExistent)).rejects.toThrow(
         new AppError('验证码错误', ErrorCode.INVALID_VERIFICATION_CODE, 400),
       )
 

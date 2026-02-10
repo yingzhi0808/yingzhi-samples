@@ -1,5 +1,7 @@
-import { codeSchema } from '@/modules/verification/verification.validator'
 import { z } from 'zod'
+
+import { codeSchema } from '@/modules/verification/verification.validator'
+
 import { emailSchema } from '../auth/auth.validator'
 
 /**

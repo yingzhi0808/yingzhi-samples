@@ -1,5 +1,7 @@
 import type { Request, Response } from 'express'
+
 import { promisify } from 'node:util'
+
 import { SESSION_ID_COOKIE_NAME } from '@/config/constants'
 
 /**

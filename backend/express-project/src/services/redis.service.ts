@@ -1,7 +1,8 @@
 import process from 'node:process'
+import { createClient } from 'redis'
+
 import { redisConfig } from '@/config/redis'
 import { logger } from '@/utils/logger'
-import { createClient } from 'redis'
 
 export class RedisService {
   private static instance: RedisService | null = null

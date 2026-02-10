@@ -1,5 +1,5 @@
-import process from 'node:process'
 import { defineConfig } from 'drizzle-kit'
+import process from 'node:process'
 
 process.loadEnvFile('./.env.development')
 

@@ -1,5 +1,7 @@
-import { codeSchema } from '@/modules/verification/verification.validator'
 import { z } from 'zod'
+
+import { codeSchema } from '@/modules/verification/verification.validator'
+
 import { emailSchema } from '../auth.validator'
 
 /**
@@ -15,7 +17,5 @@ export const verifyCodeLoginSchema = z.object({
  */
 export const passwordLoginSchema = z.object({
   email: emailSchema,
-  password: z
-    .string({ required_error: '请输入密码' })
-    .min(1, { message: '请输入密码' }),
+  password: z.string({ required_error: '请输入密码' }).min(1, { message: '请输入密码' }),
 })

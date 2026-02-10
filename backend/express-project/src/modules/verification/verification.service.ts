@@ -1,8 +1,8 @@
 import type { z } from 'zod'
-import type {
-  accountLockTypeEnumSchema,
-  purposeSchema,
-} from './verification.validator'
+
+import dayjs from 'dayjs'
+import { and, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm'
+
 import { AppError, ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, emailVerificationCodes, users } from '@/db/schema'
@@ -16,8 +16,8 @@ import {
 import { sendVerificationCodeEmail } from '@/services/email.service'
 import { generateVerificationCode } from '@/utils/auth'
 import { logger } from '@/utils/logger'
-import dayjs from 'dayjs'
-import { and, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm'
+
+import type { accountLockTypeEnumSchema, purposeSchema } from './verification.validator'
 
 /**
  * 发送验证码
@@ -25,10 +25,7 @@ import { and, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm'
  * @param email 邮箱地址
  * @param purpose 用途
  */
-export async function sendVerificationCode(
-  email: string,
-  purpose: z.infer<typeof purposeSchema>,
-) {
+export async function sendVerificationCode(email: string, purpose: z.infer<typeof purposeSchema>) {
   // 检查邮箱是否已被注册
   if (purpose === 'register') await isEmailRegistered(email)
 
@@ -165,10 +162,7 @@ export async function verifyCode(
         .onConflictDoUpdate({
           target: [accountLocks.userId, accountLocks.lockType],
           set: { failedAttempts: sql`${accountLocks.failedAttempts} + 1` },
-          where: or(
-            isNull(accountLocks.lockedUntil),
-            lt(accountLocks.lockedUntil, new Date()),
-          ),
+          where: or(isNull(accountLocks.lockedUntil), lt(accountLocks.lockedUntil, new Date())),
         })
         .returning({ failedAttempts: accountLocks.failedAttempts })
 
@@ -177,9 +171,7 @@ export async function verifyCode(
         updatedLockRecords.length > 0 &&
         updatedLockRecords[0].failedAttempts >= VERIFICATION_CODE_MAX_ATTEMPTS
       ) {
-        const lockedUntil = dayjs()
-          .add(VERIFICATION_CODE_COOLDOWN_TIME, 'millisecond')
-          .toDate()
+        const lockedUntil = dayjs().add(VERIFICATION_CODE_COOLDOWN_TIME, 'millisecond').toDate()
         await db
           .update(accountLocks)
           .set({ lockedUntil })
@@ -215,10 +207,7 @@ export async function verifyCode(
         and(
           eq(accountLocks.userId, user.id),
           eq(accountLocks.lockType, lockTypeForVerification),
-          or(
-            gt(accountLocks.failedAttempts, 0),
-            isNull(accountLocks.lockedUntil),
-          ),
+          or(gt(accountLocks.failedAttempts, 0), isNull(accountLocks.lockedUntil)),
         ),
       )
   }
@@ -234,8 +223,7 @@ export async function isEmailRegistered(email: string) {
     where: eq(users.email, email),
     columns: { id: true },
   })
-  if (registeredUser)
-    throw new AppError('邮箱已被注册', ErrorCode.EMAIL_TAKEN, 400)
+  if (registeredUser) throw new AppError('邮箱已被注册', ErrorCode.EMAIL_TAKEN, 400)
 }
 
 /**

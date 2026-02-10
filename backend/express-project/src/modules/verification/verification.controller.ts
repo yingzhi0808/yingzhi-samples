@@ -1,5 +1,7 @@
-import { zodValidation } from '@/middlewares/zod-validation.middleware'
 import { Router } from 'express'
+
+import { zodValidation } from '@/middlewares/zod-validation.middleware'
+
 import { sendVerificationCode } from './verification.service' // Updated import path
 import { sendVerificationCodeSchema } from './verification.validator' // Updated import path
 

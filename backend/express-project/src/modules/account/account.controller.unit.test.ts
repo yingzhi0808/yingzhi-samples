@@ -1,7 +1,11 @@
-import type { ErrorCallback } from '@/types/common'
 import type { Response } from 'express'
-import type { DeleteAccountRequest } from './account.controller'
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type { ErrorCallback } from '@/types/common'
+
+import type { DeleteAccountRequest } from './account.controller'
+
 import { handleDeleteAccount } from './account.controller'
 import * as accountService from './account.service'
 
@@ -48,9 +52,7 @@ describe('account.controller unit test', () => {
       callback(destroyError)
     })
 
-    await expect(handleDeleteAccount(mockReq, mockRes)).rejects.toThrow(
-      destroyError,
-    )
+    await expect(handleDeleteAccount(mockReq, mockRes)).rejects.toThrow(destroyError)
 
     expect(accountService.deleteAccount).toHaveBeenCalledWith(
       mockReq.session.userId,

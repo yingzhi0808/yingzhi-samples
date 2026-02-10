@@ -1,8 +1,9 @@
 import type { LoggerOptions } from 'pino'
-import process from 'node:process'
+
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone.js'
 import utc from 'dayjs/plugin/utc.js'
+import process from 'node:process'
 
 dayjs.extend(utc)
 dayjs.extend(timezone)
@@ -35,6 +36,4 @@ const productionLoggerConfig: LoggerOptions = {
 }
 
 export const loggerConfig =
-  process.env.NODE_ENV === 'production'
-    ? productionLoggerConfig
-    : developmentLoggerConfig
+  process.env.NODE_ENV === 'production' ? productionLoggerConfig : developmentLoggerConfig

@@ -1,22 +1,16 @@
 import type { Express } from 'express'
+
+import { and, eq } from 'drizzle-orm'
+import { reset } from 'drizzle-seed'
+import supertest from 'supertest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { createApp } from '@/app'
 import { ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, emailVerificationCodes, users } from '@/db/schema'
 import { sendVerificationCode } from '@/modules/verification/verification.service'
 import { hashPassword, verifyPassword } from '@/utils/auth'
-import { and, eq } from 'drizzle-orm'
-import { reset } from 'drizzle-seed'
-import supertest from 'supertest'
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
 
 vi.mock('@/services/email.service')
 
@@ -67,10 +61,7 @@ describe('password.controller', () => {
         password: testUser.initialPassword,
       })
 
-      const validCode = await sendVerificationCode(
-        testUser.email,
-        'resetPassword',
-      )
+      const validCode = await sendVerificationCode(testUser.email, 'resetPassword')
 
       const resetResponse = await agent
         .post('/api/auth/reset-password')
@@ -100,9 +91,7 @@ describe('password.controller', () => {
       expect(dbCode?.isUsed).toBe(true)
 
       // 尝试访问需要认证的端点
-      const profileResponse = await agent
-        .get('/api/profile/get-current-user')
-        .expect(401)
+      const profileResponse = await agent.get('/api/profile/get-current-user').expect(401)
       expect(profileResponse.body.success).toBe(false)
       expect(profileResponse.body.code).toBe(ErrorCode.UNAUTHORIZED)
     })

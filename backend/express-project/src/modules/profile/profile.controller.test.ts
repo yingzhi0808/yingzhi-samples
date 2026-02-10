@@ -1,20 +1,14 @@
 import type { Express } from 'express'
+
+import { reset } from 'drizzle-seed'
+import supertest from 'supertest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { createApp } from '@/app'
 import { ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { users } from '@/db/schema'
 import { hashPassword } from '@/utils/auth'
-import { reset } from 'drizzle-seed'
-import supertest from 'supertest'
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
 
 let app: Express
 let agent: ReturnType<typeof supertest.agent>
@@ -61,9 +55,7 @@ describe('profile', () => {
   describe('GET /api/profile/get-current-user - 获取当前用户信息', () => {
     it('未登录用户请求应返回 401', async () => {
       // 使用新的 supertest 实例发送请求，不带 session
-      const response = await supertest(app)
-        .get('/api/profile/get-current-user')
-        .expect(401)
+      const response = await supertest(app).get('/api/profile/get-current-user').expect(401)
 
       expect(response.body.success).toBe(false)
       expect(response.body.code).toBe(ErrorCode.UNAUTHORIZED)
@@ -71,9 +63,7 @@ describe('profile', () => {
 
     it('已登录用户请求应返回用户信息', async () => {
       // 使用 agent 发送请求 (已登录)
-      const response = await agent
-        .get('/api/profile/get-current-user')
-        .expect(200)
+      const response = await agent.get('/api/profile/get-current-user').expect(200)
 
       expect(response.body.success).toBe(true)
 

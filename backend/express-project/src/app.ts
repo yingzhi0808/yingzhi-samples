@@ -1,12 +1,10 @@
-import process from 'node:process'
 import { RedisStore } from 'connect-redis'
 import cookieParser from 'cookie-parser'
 import express from 'express'
 import session from 'express-session'
-import {
-  SESSION_EXPIRATION_TIME,
-  SESSION_ID_COOKIE_NAME,
-} from './config/constants'
+import process from 'node:process'
+
+import { SESSION_EXPIRATION_TIME, SESSION_ID_COOKIE_NAME } from './config/constants'
 import { errorHandler } from './middlewares/errorHandler.middleware'
 import { httpLogger } from './middlewares/logger.middleware'
 import { wrapResponse } from './middlewares/response.middleware'

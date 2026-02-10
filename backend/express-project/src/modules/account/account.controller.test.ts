@@ -1,22 +1,16 @@
 import type { Express } from 'express'
+
+import { eq } from 'drizzle-orm'
+import { reset } from 'drizzle-seed'
+import supertest from 'supertest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { createApp } from '@/app'
 import { ErrorCode } from '@/config/error'
 import { db } from '@/db'
 import { accountLocks, emailVerificationCodes, users } from '@/db/schema'
 import { sendVerificationCode } from '@/modules/verification/verification.service'
 import { hashPassword } from '@/utils/auth'
-import { eq } from 'drizzle-orm'
-import { reset } from 'drizzle-seed'
-import supertest from 'supertest'
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
 
 vi.mock('@/services/email.service')
 
@@ -64,10 +58,7 @@ describe('account.controller', () => {
   describe('DELETE /api/account/delete-account - 注销账号', () => {
     it('未登录用户请求应返回 401', async () => {
       const unauthenticatedAgent = supertest.agent(app)
-      const validCode = await sendVerificationCode(
-        testUser.email,
-        'deleteAccount',
-      )
+      const validCode = await sendVerificationCode(testUser.email, 'deleteAccount')
       const response = await unauthenticatedAgent
         .delete('/api/account/delete-account')
         .send({ email: testUser.email, code: validCode })
@@ -98,10 +89,7 @@ describe('account.controller', () => {
     })
 
     it('成功注销账号时应返回 200 并销毁 session', async () => {
-      const validCode = await sendVerificationCode(
-        testUser.email,
-        'deleteAccount',
-      )
+      const validCode = await sendVerificationCode(testUser.email, 'deleteAccount')
 
       const deleteResponse = await agent
         .delete('/api/account/delete-account')
@@ -119,9 +107,7 @@ describe('account.controller', () => {
       expect(user?.username).toBe(`inactive_${testUser.username}`)
 
       // 尝试访问需要登录的接口，验证 session 是否已销毁
-      const profileResponse = await agent
-        .get('/api/profile/get-current-user')
-        .expect(401)
+      const profileResponse = await agent.get('/api/profile/get-current-user').expect(401)
       expect(profileResponse.body.success).toBe(false)
       expect(profileResponse.body.code).toBe(ErrorCode.UNAUTHORIZED)
     })

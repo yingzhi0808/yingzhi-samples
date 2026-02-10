@@ -1,6 +1,9 @@
-import type { ErrorCallback } from '@/types/common'
 import type { Request, Response } from 'express'
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type { ErrorCallback } from '@/types/common'
+
 import { handleLogout } from './logout.controller'
 
 const mockSessionDestroy = vi.fn()

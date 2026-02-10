@@ -1,9 +1,8 @@
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
+
 import { RedisService } from './redis.service'
 
-const exitSpy = vi
-  .spyOn(process, 'exit')
-  .mockImplementation(() => undefined as never)
+const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never)
 
 let throwErrorOnConnect = false
 

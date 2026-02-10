@@ -1,6 +1,7 @@
-import { requireAuth } from '@/middlewares/auth.middleware'
 import { Router } from 'express'
 import { pick } from 'radashi'
+
+import { requireAuth } from '@/middlewares/auth.middleware'
 
 const profileRouter = Router()
 

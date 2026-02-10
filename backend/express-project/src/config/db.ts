@@ -1,5 +1,6 @@
 import type { DrizzleConfig } from 'drizzle-orm/utils'
 import type { Options } from 'postgres'
+
 import process from 'node:process'
 
 export const postgresConfig: Options<any> & { url: string } = {

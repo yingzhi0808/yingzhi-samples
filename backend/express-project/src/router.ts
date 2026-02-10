@@ -1,4 +1,5 @@
 import { Router } from 'express'
+
 import account from './modules/account/account.controller'
 import auth from './modules/auth/auth.controller'
 import profile from './modules/profile/profile.controller'
