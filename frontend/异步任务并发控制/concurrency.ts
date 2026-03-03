@@ -1,9 +1,7 @@
-/* 异步任务并发控制 */
-
 export async function asyncPoolAll<T>(
   concurrency: number,
-  asyncTasks: (() => Promise<T>)[]
-): Promise<T[]> {
+  asyncTasks: (() => Promise<T>)[],
+) {
   const result: Promise<T>[] = [];
   const executing = new Set<Promise<T>>();
 
@@ -26,8 +24,8 @@ export async function asyncPoolAll<T>(
  */
 export async function* asyncPoolStream<T>(
   concurrency: number,
-  asyncTasks: (() => Promise<T>)[]
-): AsyncGenerator<T, void, unknown> {
+  asyncTasks: (() => Promise<T>)[],
+) {
   const executing = new Set<Promise<T>>();
 
   for (const task of asyncTasks) {
@@ -40,7 +38,7 @@ export async function* asyncPoolStream<T>(
     }
   }
 
-  while (executing.size) {
+  while (executing.size > 0) {
     yield await Promise.race(executing);
   }
 }
